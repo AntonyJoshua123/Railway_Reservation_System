@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Train Form')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container my-4">
+    <h3 th:text="${trainDto.id != null} ? 'Edit Train' : 'Add New Train'">Train Form</h3>
+    <hr/>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <form th:action="@{/admin/trains/save}" th:object="${trainDto}" method="post" novalidate>
+                <input type="hidden" th:field="*{id}"/>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Train Number *</label>
+                        <input type="text" th:field="*{trainNumber}" class="form-control"
+                               th:classappend="${#fields.hasErrors('trainNumber')} ? 'is-invalid'"/>
+                        <div class="invalid-feedback" th:errors="*{trainNumber}"></div>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">Train Name *</label>
+                        <input type="text" th:field="*{trainName}" class="form-control"
+                               th:classappend="${#fields.hasErrors('trainName')} ? 'is-invalid'"/>
+                        <div class="invalid-feedback" th:errors="*{trainName}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Type</label>
+                        <select th:field="*{trainType}" class="form-select">
+                            <option value="">-- Select --</option>
+                            <option th:each="t : ${trainTypes}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+
+                    <div class="col-12"><h6 class="mt-2">Seat Capacity</h6></div>
+                    <div class="col-md-3">
+                        <label class="form-label">Sleeper Seats</label>
+                        <input type="number" th:field="*{totalSeatsSleeper}" class="form-control" min="0"/>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">3AC Seats</label>
+                        <input type="number" th:field="*{totalSeats3AC}" class="form-control" min="0"/>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">2AC Seats</label>
+                        <input type="number" th:field="*{totalSeats2AC}" class="form-control" min="0"/>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">1AC Seats</label>
+                        <input type="number" th:field="*{totalSeats1AC}" class="form-control" min="0"/>
+                    </div>
+
+                    <div class="col-12"><h6 class="mt-2">Fares (₹)</h6></div>
+                    <div class="col-md-3">
+                        <label class="form-label">Sleeper Fare</label>
+                        <input type="number" th:field="*{fareSleeper}" class="form-control" step="0.01" min="0"/>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">3AC Fare</label>
+                        <input type="number" th:field="*{fare3AC}" class="form-control" step="0.01" min="0"/>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">2AC Fare</label>
+                        <input type="number" th:field="*{fare2AC}" class="form-control" step="0.01" min="0"/>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">1AC Fare</label>
+                        <input type="number" th:field="*{fare1AC}" class="form-control" step="0.01" min="0"/>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input type="checkbox" th:field="*{active}" class="form-check-input" id="activeCheck"/>
+                            <label class="form-check-label" for="activeCheck">Active</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-save me-1"></i>Save Train
+                    </button>
+                    <a th:href="@{/admin/trains}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

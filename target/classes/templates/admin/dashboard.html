@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="container my-4">
+    <h3><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</h3>
+    <hr/>
+
+    <!-- Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 th:text="${totalTrains}">0</h2>
+                        <p class="mb-0">Active Trains</p>
+                    </div>
+                    <i class="bi bi-train-front display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 th:text="${totalBookings}">0</h2>
+                        <p class="mb-0">Total Bookings</p>
+                    </div>
+                    <i class="bi bi-ticket-perforated display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-info">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 th:text="${totalUsers}">0</h2>
+                        <p class="mb-0">Registered Users</p>
+                    </div>
+                    <i class="bi bi-people display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="row g-3">
+        <div class="col-md-3">
+            <a th:href="@{/admin/trains}" class="btn btn-outline-primary w-100 py-3">
+                <i class="bi bi-train-front d-block fs-3 mb-1"></i>Manage Trains
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a th:href="@{/admin/schedules}" class="btn btn-outline-success w-100 py-3">
+                <i class="bi bi-calendar-week d-block fs-3 mb-1"></i>Manage Schedules
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a th:href="@{/admin/bookings}" class="btn btn-outline-warning w-100 py-3">
+                <i class="bi bi-ticket-perforated d-block fs-3 mb-1"></i>View Bookings
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a th:href="@{/admin/users}" class="btn btn-outline-info w-100 py-3">
+                <i class="bi bi-people d-block fs-3 mb-1"></i>View Users
+            </a>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

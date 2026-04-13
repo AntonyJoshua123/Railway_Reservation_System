@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Book Ticket')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="container my-4">
+    <h3><i class="bi bi-ticket-perforated me-2"></i>Book Ticket</h3>
+    <hr/>
+
+    <!-- Train Info -->
+    <div class="card mb-4 border-primary">
+        <div class="card-header bg-primary text-white">Train Details</div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <strong th:text="${schedule.train.trainName}"></strong><br/>
+                    <small class="text-muted" th:text="${schedule.train.trainNumber}"></small>
+                </div>
+                <div class="col-md-4 text-center">
+                    <span th:text="${schedule.sourceStation.code + ' → ' + schedule.destinationStation.code}"></span><br/>
+                    <small th:text="${#strings.substring(schedule.departureTime.toString(),0,5) + ' - ' + #strings.substring(schedule.arrivalTime.toString(),0,5)}"></small>
+                </div>
+                <div class="col-md-4 text-end">
+                    <span th:text="${schedule.travelDate}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form th:action="@{/booking/confirm}" th:object="${bookingDto}" method="post" id="bookingForm" novalidate>
+        <input type="hidden" th:field="*{scheduleId}" th:value="${schedule.id}"/>
+
+        <div class="row g-4">
+            <!-- Left: Class & Contact -->
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-header">Journey Details</div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Seat Class *</label>
+                            <select th:field="*{seatClass}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('seatClass')} ? 'is-invalid'">
+                                <option value="">-- Select Class --</option>
+                                <option th:if="${schedule.availableSleeper > 0}" value="SLEEPER"
+                                        th:text="'Sleeper (SL) - ₹' + ${schedule.train.fareSleeper} + ' | ' + ${schedule.availableSleeper} + ' avail'"></option>
+                                <option th:if="${schedule.available3AC > 0}" value="AC_3"
+                                        th:text="'3rd AC - ₹' + ${schedule.train.fare3AC} + ' | ' + ${schedule.available3AC} + ' avail'"></option>
+                                <option th:if="${schedule.available2AC > 0}" value="AC_2"
+                                        th:text="'2nd AC - ₹' + ${schedule.train.fare2AC} + ' | ' + ${schedule.available2AC} + ' avail'"></option>
+                                <option th:if="${schedule.available1AC > 0}" value="AC_1"
+                                        th:text="'1st AC - ₹' + ${schedule.train.fare1AC} + ' | ' + ${schedule.available1AC} + ' avail'"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{seatClass}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Contact Email *</label>
+                            <input type="email" th:field="*{contactEmail}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('contactEmail')} ? 'is-invalid'"/>
+                            <div class="invalid-feedback" th:errors="*{contactEmail}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Contact Phone *</label>
+                            <input type="text" th:field="*{contactPhone}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('contactPhone')} ? 'is-invalid'"/>
+                            <div class="invalid-feedback" th:errors="*{contactPhone}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Passengers -->
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>Passenger Details</span>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="addPassenger()">
+                            <i class="bi bi-plus-circle me-1"></i>Add Passenger
+                        </button>
+                    </div>
+                    <div class="card-body" id="passengersContainer">
+                        <!-- Passenger 1 (default) -->
+                        <div class="passenger-row border rounded p-3 mb-3" id="passenger-0">
+                            <h6>Passenger 1</h6>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <label class="form-label">Name *</label>
+                                    <input type="text" name="passengers[0].name" class="form-control" required/>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Age *</label>
+                                    <input type="number" name="passengers[0].age" class="form-control" min="1" max="120" required/>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Gender *</label>
+                                    <select name="passengers[0].gender" class="form-select" required>
+                                        <option value="MALE">Male</option>
+                                        <option value="FEMALE">Female</option>
+                                        <option value="OTHER">Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Berth Pref</label>
+                                    <select name="passengers[0].berthPreference" class="form-select">
+                                        <option value="NO_PREFERENCE">No Preference</option>
+                                        <option value="LOWER">Lower</option>
+                                        <option value="MIDDLE">Middle</option>
+                                        <option value="UPPER">Upper</option>
+                                        <option value="SIDE_LOWER">Side Lower</option>
+                                        <option value="SIDE_UPPER">Side Upper</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 text-end">
+            <a th:href="@{/trains/search}" class="btn btn-secondary me-2">Cancel</a>
+            <button type="submit" class="btn btn-success btn-lg">
+                <i class="bi bi-check-circle me-2"></i>Confirm Booking
+            </button>
+        </div>
+    </form>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script>
+let passengerCount = 1;
+function addPassenger() {
+    const idx = passengerCount++;
+    const html = `
+    <div class="passenger-row border rounded p-3 mb-3" id="passenger-${idx}">
+        <div class="d-flex justify-content-between">
+            <h6>Passenger ${idx + 1}</h6>
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removePassenger(${idx})">Remove</button>
+        </div>
+        <div class="row g-2">
+            <div class="col-md-4"><label class="form-label">Name *</label>
+                <input type="text" name="passengers[${idx}].name" class="form-control" required/></div>
+            <div class="col-md-2"><label class="form-label">Age *</label>
+                <input type="number" name="passengers[${idx}].age" class="form-control" min="1" max="120" required/></div>
+            <div class="col-md-3"><label class="form-label">Gender *</label>
+                <select name="passengers[${idx}].gender" class="form-select" required>
+                    <option value="MALE">Male</option><option value="FEMALE">Female</option><option value="OTHER">Other</option>
+                </select></div>
+            <div class="col-md-3"><label class="form-label">Berth Pref</label>
+                <select name="passengers[${idx}].berthPreference" class="form-select">
+                    <option value="NO_PREFERENCE">No Preference</option>
+                    <option value="LOWER">Lower</option><option value="MIDDLE">Middle</option>
+                    <option value="UPPER">Upper</option><option value="SIDE_LOWER">Side Lower</option>
+                    <option value="SIDE_UPPER">Side Upper</option>
+                </select></div>
+        </div>
+    </div>`;
+    document.getElementById('passengersContainer').insertAdjacentHTML('beforeend', html);
+}
+function removePassenger(idx) {
+    document.getElementById('passenger-' + idx).remove();
+}
+</script>
+</body>
+</html>

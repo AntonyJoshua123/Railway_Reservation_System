@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Search Trains')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="container my-4">
+    <h3><i class="bi bi-search me-2"></i>Search Trains</h3>
+    <hr/>
+
+    <!-- Search Form -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form th:action="@{/trains/search}" th:object="${searchDto}" method="post" novalidate>
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">From Station *</label>
+                        <select th:field="*{sourceCode}" class="form-select"
+                                th:classappend="${#fields.hasErrors('sourceCode')} ? 'is-invalid'">
+                            <option value="">-- Select Source --</option>
+                            <option th:each="st : ${stations}" th:value="${st.code}"
+                                    th:text="${st.code + ' - ' + st.name}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{sourceCode}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">To Station *</label>
+                        <select th:field="*{destinationCode}" class="form-select"
+                                th:classappend="${#fields.hasErrors('destinationCode')} ? 'is-invalid'">
+                            <option value="">-- Select Destination --</option>
+                            <option th:each="st : ${stations}" th:value="${st.code}"
+                                    th:text="${st.code + ' - ' + st.name}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{destinationCode}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Travel Date *</label>
+                        <input type="date" th:field="*{travelDate}" class="form-control"
+                               th:classappend="${#fields.hasErrors('travelDate')} ? 'is-invalid'"/>
+                        <div class="invalid-feedback" th:errors="*{travelDate}"></div>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-2"></i>Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div th:if="${schedules != null}">
+        <h5 class="mb-3">
+            <span th:if="${schedules.empty}">No trains found for the selected route and date.</span>
+            <span th:unless="${schedules.empty}" th:text="${schedules.size()} + ' train(s) found'"></span>
+        </h5>
+
+        <div th:each="schedule : ${schedules}" class="card mb-3 shadow-sm">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <h5 class="mb-1" th:text="${schedule.train.trainName}"></h5>
+                        <small class="text-muted" th:text="${schedule.train.trainNumber + ' | ' + schedule.train.trainType}"></small>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="fw-bold" th:text="${#strings.substring(schedule.departureTime.toString(),0,5)}"></div>
+                        <small th:text="${schedule.sourceStation.code}"></small>
+                        <div class="text-muted small" th:text="${schedule.durationMinutes / 60 + 'h ' + schedule.durationMinutes % 60 + 'm'}"></div>
+                        <div class="fw-bold" th:text="${#strings.substring(schedule.arrivalTime.toString(),0,5)}"></div>
+                        <small th:text="${schedule.destinationStation.code}"></small>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="row text-center g-2">
+                            <div class="col-3">
+                                <div class="badge bg-secondary w-100 py-2">SL</div>
+                                <div th:text="${schedule.availableSleeper}" class="fw-bold"></div>
+                                <small class="text-muted" th:text="'₹' + ${schedule.train.fareSleeper}"></small>
+                            </div>
+                            <div class="col-3">
+                                <div class="badge bg-info w-100 py-2">3AC</div>
+                                <div th:text="${schedule.available3AC}" class="fw-bold"></div>
+                                <small class="text-muted" th:text="'₹' + ${schedule.train.fare3AC}"></small>
+                            </div>
+                            <div class="col-3">
+                                <div class="badge bg-primary w-100 py-2">2AC</div>
+                                <div th:text="${schedule.available2AC}" class="fw-bold"></div>
+                                <small class="text-muted" th:text="'₹' + ${schedule.train.fare2AC}"></small>
+                            </div>
+                            <div class="col-3">
+                                <div class="badge bg-warning text-dark w-100 py-2">1AC</div>
+                                <div th:text="${schedule.available1AC}" class="fw-bold"></div>
+                                <small class="text-muted" th:text="'₹' + ${schedule.train.fare1AC}"></small>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-end">
+                            <a th:href="@{/booking/new(scheduleId=${schedule.id})}"
+                               class="btn btn-success btn-sm">
+                                <i class="bi bi-ticket-perforated me-1"></i>Book Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

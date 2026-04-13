@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Booking Detail')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-ticket-perforated me-2"></i>Booking Confirmation</h5>
+                    <span class="badge bg-light text-dark fs-6" th:text="${booking.pnr}"></span>
+                </div>
+                <div class="card-body p-4">
+
+                    <!-- Status -->
+                    <div class="text-center mb-4">
+                        <span th:class="${booking.status.name() == 'CONFIRMED'} ? 'badge bg-success fs-5' : 'badge bg-danger fs-5'"
+                              th:text="${booking.status}"></span>
+                    </div>
+
+                    <!-- Train Info -->
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="text-muted small">Train</label>
+                            <div th:text="${booking.schedule.train.trainName + ' (' + booking.schedule.train.trainNumber + ')'}"></div>
+                        </div>
+                        <div class="col-6">
+                            <label class="text-muted small">Class</label>
+                            <div th:text="${booking.seatClass}"></div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="text-muted small">From</label>
+                            <div th:text="${booking.schedule.sourceStation.name + ' (' + booking.schedule.sourceStation.code + ')'}"></div>
+                            <small th:text="${#strings.substring(booking.schedule.departureTime.toString(),0,5)}"></small>
+                        </div>
+                        <div class="col-6">
+                            <label class="text-muted small">To</label>
+                            <div th:text="${booking.schedule.destinationStation.name + ' (' + booking.schedule.destinationStation.code + ')'}"></div>
+                            <small th:text="${#strings.substring(booking.schedule.arrivalTime.toString(),0,5)}"></small>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="text-muted small">Travel Date</label>
+                            <div th:text="${booking.schedule.travelDate}"></div>
+                        </div>
+                        <div class="col-6">
+                            <label class="text-muted small">Total Fare</label>
+                            <div class="fw-bold text-success" th:text="'₹' + ${#numbers.formatDecimal(booking.totalFare,1,2)}"></div>
+                        </div>
+                    </div>
+
+                    <!-- Passengers -->
+                    <h6 class="mt-4 mb-3">Passengers</h6>
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-light">
+                            <tr><th>#</th><th>Name</th><th>Age</th><th>Gender</th><th>Berth</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="p, i : ${booking.passengers}">
+                                <td th:text="${i.count}"></td>
+                                <td th:text="${p.name}"></td>
+                                <td th:text="${p.age}"></td>
+                                <td th:text="${p.gender}"></td>
+                                <td th:text="${p.berthPreference}"></td>
+                                <td><span th:class="${p.status.name() == 'CONFIRMED'} ? 'badge bg-success' : 'badge bg-danger'"
+                                          th:text="${p.status}"></span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Actions -->
+                    <div class="mt-4 d-flex justify-content-between">
+                        <a th:href="@{/bookings/history}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>My Bookings
+                        </a>
+                        <form th:if="${booking.status.name() == 'CONFIRMED'}"
+                              th:action="@{/booking/cancel}" method="post"
+                              onsubmit="return confirm('Are you sure you want to cancel this booking?')">
+                            <input type="hidden" name="pnr" th:value="${booking.pnr}"/>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-x-circle me-1"></i>Cancel Booking
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

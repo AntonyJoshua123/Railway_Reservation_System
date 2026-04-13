@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Trains')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3><i class="bi bi-train-front me-2"></i>Manage Trains</h3>
+        <a th:href="@{/admin/trains/new}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Add Train
+        </a>
+    </div>
+    <hr/>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Number</th><th>Name</th><th>Type</th>
+                    <th>SL</th><th>3AC</th><th>2AC</th><th>1AC</th>
+                    <th>Fare SL</th><th>Fare 3AC</th><th>Status</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="train : ${trains}">
+                    <td th:text="${train.trainNumber}"></td>
+                    <td th:text="${train.trainName}"></td>
+                    <td th:text="${train.trainType}"></td>
+                    <td th:text="${train.totalSeatsSleeper}"></td>
+                    <td th:text="${train.totalSeats3AC}"></td>
+                    <td th:text="${train.totalSeats2AC}"></td>
+                    <td th:text="${train.totalSeats1AC}"></td>
+                    <td th:text="'₹' + ${train.fareSleeper}"></td>
+                    <td th:text="'₹' + ${train.fare3AC}"></td>
+                    <td>
+                        <span th:class="${train.active} ? 'badge bg-success' : 'badge bg-secondary'"
+                              th:text="${train.active} ? 'Active' : 'Inactive'"></span>
+                    </td>
+                    <td>
+                        <a th:href="@{/admin/trains/edit/{id}(id=${train.id})}"
+                           class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                        <form th:action="@{/admin/trains/delete/{id}(id=${train.id})}"
+                              method="post" style="display:inline"
+                              onsubmit="return confirm('Deactivate this train?')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Deactivate</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

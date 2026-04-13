@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Schedules')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3><i class="bi bi-calendar-week me-2"></i>Manage Schedules</h3>
+        <a th:href="@{/admin/schedules/new}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Add Schedule
+        </a>
+    </div>
+    <hr/>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Train</th><th>From</th><th>To</th><th>Date</th>
+                    <th>Dep</th><th>Arr</th><th>SL</th><th>3AC</th><th>2AC</th><th>1AC</th>
+                    <th>Status</th><th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="s : ${schedules}">
+                    <td>
+                        <div th:text="${s.train.trainName}"></div>
+                        <small class="text-muted" th:text="${s.train.trainNumber}"></small>
+                    </td>
+                    <td th:text="${s.sourceStation.code}"></td>
+                    <td th:text="${s.destinationStation.code}"></td>
+                    <td th:text="${s.travelDate}"></td>
+                    <td th:text="${#strings.substring(s.departureTime.toString(),0,5)}"></td>
+                    <td th:text="${#strings.substring(s.arrivalTime.toString(),0,5)}"></td>
+                    <td th:text="${s.availableSleeper}"></td>
+                    <td th:text="${s.available3AC}"></td>
+                    <td th:text="${s.available2AC}"></td>
+                    <td th:text="${s.available1AC}"></td>
+                    <td>
+                        <span th:class="${s.status.name() == 'ON_TIME'} ? 'badge bg-success' :
+                                        (${s.status.name() == 'DELAYED'} ? 'badge bg-warning text-dark' : 'badge bg-danger')"
+                              th:text="${s.status}"></span>
+                    </td>
+                    <td>
+                        <form th:action="@{/admin/schedules/delete/{id}(id=${s.id})}"
+                              method="post" onsubmit="return confirm('Delete this schedule?')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

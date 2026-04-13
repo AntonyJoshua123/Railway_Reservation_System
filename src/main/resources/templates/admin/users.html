@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('All Users')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container my-4">
+    <h3><i class="bi bi-people me-2"></i>Registered Users</h3>
+    <hr/>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr><th>ID</th><th>Username</th><th>Full Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Joined</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="u : ${users}">
+                    <td th:text="${u.id}"></td>
+                    <td th:text="${u.username}"></td>
+                    <td th:text="${u.fullName}"></td>
+                    <td th:text="${u.email}"></td>
+                    <td th:text="${u.phone}"></td>
+                    <td>
+                        <span th:class="${u.role.name() == 'ROLE_ADMIN'} ? 'badge bg-danger' : 'badge bg-primary'"
+                              th:text="${u.role}"></span>
+                    </td>
+                    <td>
+                        <span th:class="${u.enabled} ? 'badge bg-success' : 'badge bg-secondary'"
+                              th:text="${u.enabled} ? 'Active' : 'Disabled'"></span>
+                    </td>
+                    <td th:text="${u.createdAt != null} ? ${u.createdAt} : '-'"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

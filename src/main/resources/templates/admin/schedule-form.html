@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Add Schedule')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container my-4">
+    <h3>Add Schedule</h3>
+    <hr/>
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <form th:action="@{/admin/schedules/save}" method="post">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Train *</label>
+                        <select name="train.id" class="form-select" required>
+                            <option value="">-- Select Train --</option>
+                            <option th:each="t : ${trains}" th:value="${t.id}"
+                                    th:text="${t.trainNumber + ' - ' + t.trainName}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Source Station *</label>
+                        <select name="sourceStation.id" class="form-select" required>
+                            <option value="">-- Select Source --</option>
+                            <option th:each="st : ${stations}" th:value="${st.id}"
+                                    th:text="${st.code + ' - ' + st.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Destination Station *</label>
+                        <select name="destinationStation.id" class="form-select" required>
+                            <option value="">-- Select Destination --</option>
+                            <option th:each="st : ${stations}" th:value="${st.id}"
+                                    th:text="${st.code + ' - ' + st.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Travel Date *</label>
+                        <input type="date" name="travelDate" class="form-control" required/>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Departure Time *</label>
+                        <input type="time" name="departureTime" class="form-control" required/>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Arrival Time *</label>
+                        <input type="time" name="arrivalTime" class="form-control" required/>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Duration (minutes)</label>
+                        <input type="number" name="durationMinutes" class="form-control" min="1"/>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-save me-1"></i>Save Schedule
+                    </button>
+                    <a th:href="@{/admin/schedules}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

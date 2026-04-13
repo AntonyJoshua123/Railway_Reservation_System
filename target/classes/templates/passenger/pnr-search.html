@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('PNR Status')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container my-4">
+    <h3><i class="bi bi-ticket-perforated me-2"></i>PNR Status</h3>
+    <hr/>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form th:action="@{/pnr}" method="post">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label">Enter PNR Number</label>
+                        <input type="text" name="pnr" class="form-control form-control-lg"
+                               placeholder="e.g. PNR2603161234" required/>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-search me-2"></i>Check Status
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div th:if="${booking}" class="card shadow">
+        <div class="card-header bg-primary text-white">
+            PNR: <strong th:text="${booking.pnr}"></strong>
+        </div>
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Train:</strong>
+                    <span th:text="${booking.schedule.train.trainName + ' (' + booking.schedule.train.trainNumber + ')'}"></span>
+                </div>
+                <div class="col-md-6">
+                    <strong>Status:</strong>
+                    <span th:class="${booking.status.name() == 'CONFIRMED'} ? 'badge bg-success' : 'badge bg-danger'"
+                          th:text="${booking.status}"></span>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <strong>From:</strong> <span th:text="${booking.schedule.sourceStation.name}"></span>
+                </div>
+                <div class="col-md-4">
+                    <strong>To:</strong> <span th:text="${booking.schedule.destinationStation.name}"></span>
+                </div>
+                <div class="col-md-4">
+                    <strong>Date:</strong> <span th:text="${booking.schedule.travelDate}"></span>
+                </div>
+            </div>
+            <table class="table table-sm table-bordered mt-3">
+                <thead class="table-light">
+                    <tr><th>#</th><th>Name</th><th>Age</th><th>Gender</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p, i : ${booking.passengers}">
+                        <td th:text="${i.count}"></td>
+                        <td th:text="${p.name}"></td>
+                        <td th:text="${p.age}"></td>
+                        <td th:text="${p.gender}"></td>
+                        <td><span th:class="${p.status.name() == 'CONFIRMED'} ? 'badge bg-success' : 'badge bg-danger'"
+                                  th:text="${p.status}"></span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
